@@ -10,6 +10,7 @@ import { SupabaseAuthGate } from './components/SupabaseAuthGate'
 import { ItemScanner } from './components/ItemScanner'
 import { ScreenshotImporter } from './components/ScreenshotImporter'
 import { WorkbookImportModal } from './components/WorkbookImportModal'
+import { ThemeToggle } from './components/ThemeToggle'
 import { exportTrackerWorkbook, inspectWorkbook } from './lib/excel'
 import { loadTrackerData, saveTrackerData } from './lib/storage'
 import { decodeGuestPayload } from './lib/share'
@@ -339,8 +340,8 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
   const drawerItems = data.items.filter((item) => item.personId === drawerPersonId && item.month === selectedMonth)
 
   return (
-    <div className="min-h-screen bg-[#f4f7f5] text-slate-900 dark:bg-black dark:text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-[#f8faf9]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-black/90">
+    <div className="min-h-screen bg-[#f5f6f5] text-slate-900 dark:bg-[#121416] dark:text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/85 backdrop-blur-xl dark:border-[#30353a] dark:bg-[#171a1d]/90">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex items-center justify-between gap-4">
             <button className="flex items-center gap-3 text-left" onClick={() => setView('dashboard')}>
@@ -353,7 +354,7 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
             <button className="button-secondary px-3 py-2 lg:hidden" onClick={() => setPaymentOpen(true)}><Plus size={16} /> Add</button>
           </div>
 
-          <nav className="grid grid-cols-3 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
+          <nav className="grid grid-cols-3 rounded-2xl bg-slate-100 p-1 dark:bg-[#202428]">
             <button className={`nav-button ${view === 'dashboard' ? 'nav-active' : ''}`} onClick={() => setView('dashboard')}><LayoutDashboard size={17} /> Tracker</button>
             <button className={`nav-button ${view === 'scanner' ? 'nav-active' : ''}`} onClick={() => setView('scanner')}><ScanLine size={17} /> Item scanner</button>
             <button className={`nav-button ${view === 'importer' ? 'nav-active' : ''}`} onClick={() => setView('importer')}><Camera size={17} /> Guided import</button>
@@ -371,6 +372,7 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
             <input ref={workbookInputRef} className="hidden" type="file" accept=".xlsx,.xls,.csv" onChange={(event) => void handleWorkbookFile(event.target.files?.[0])} />
             <button className="button-secondary" onClick={() => exportTrackerWorkbook(data)}><Download size={17} /> Export</button>
             <button className="button-secondary" onClick={() => setShareOpen(true)}><Share2 size={17} /> Share view</button>
+            <ThemeToggle />
             {onSignOut && <button className="icon-button" onClick={() => void onSignOut()} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button>}
             <button className="button-primary hidden lg:inline-flex" onClick={() => { setPayment(initialPayment(selectedMonth)); setPaymentOpen(true) }}><Plus size={17} /> New payment</button>
           </div>

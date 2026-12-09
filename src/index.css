@@ -4,26 +4,28 @@
 
 @layer base {
   * { box-sizing: border-box; }
-  html { color-scheme: light dark; background: #f4f7f5; }
-  body { margin: 0; min-width: 320px; min-height: 100vh; background: #f4f7f5; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+  html { color-scheme: light; background: #f5f6f5; }
+  html.dark { color-scheme: dark; background: #121416; }
+  body { margin: 0; min-width: 320px; min-height: 100vh; background: #f5f6f5; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+  html.dark body { background: #121416; }
   button, input, select { font: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
   ::selection { background: #a7f3d0; color: #064e3b; }
 }
 
 @layer components {
-  .card { @apply rounded-3xl border border-slate-200/90 bg-white shadow-soft dark:border-slate-800 dark:bg-slate-900; }
+  .card { @apply rounded-3xl border border-slate-200/90 bg-white shadow-soft dark:border-[#30353a] dark:bg-[#1b1f22]; }
   .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700; }
   .metric-icon { @apply inline-flex h-10 w-10 items-center justify-center rounded-2xl; }
   .button-primary { @apply inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
-  .button-secondary { @apply inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800; }
+  .button-secondary { @apply inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#343a40] dark:bg-[#202428] dark:text-slate-200 dark:hover:border-[#464d54] dark:hover:bg-[#292e33]; }
   .text-button { @apply inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 transition hover:text-emerald-900; }
-  .icon-button { @apply inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white; }
-  .input-field { @apply block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-emerald-900; }
-  .select-field { @apply block appearance-none rounded-xl border border-slate-200 bg-white bg-[url("data:image/svg+xml,%3Csvg_xmlns='http://www.w3.org/2000/svg'_width='16'_height='16'_viewBox='0_0_24_24'_fill='none'_stroke='%2364748b'_stroke-width='2'_stroke-linecap='round'_stroke-linejoin='round'%3E%3Cpath_d='m6_9_6_6_6-6'/%3E%3C/svg%3E")] bg-[length:16px_16px] bg-[right_0.75rem_center] bg-no-repeat py-2.5 pl-3 pr-9 text-sm text-slate-950 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-emerald-900; }
+  .icon-button { @apply inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-slate-400 dark:hover:bg-[#292e33] dark:hover:text-slate-100; }
+  .input-field { @apply block w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:border-[#343a40] dark:bg-[#171a1d] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-emerald-900/60; }
+  .select-field { @apply block appearance-none rounded-xl border border-slate-200 bg-white bg-[url("data:image/svg+xml,%3Csvg_xmlns='http://www.w3.org/2000/svg'_width='16'_height='16'_viewBox='0_0_24_24'_fill='none'_stroke='%2364748b'_stroke-width='2'_stroke-linecap='round'_stroke-linejoin='round'%3E%3Cpath_d='m6_9_6_6_6-6'/%3E%3C/svg%3E")] bg-[length:16px_16px] bg-[right_0.75rem_center] bg-no-repeat py-2.5 pl-3 pr-9 text-sm text-slate-950 shadow-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 dark:border-[#343a40] dark:bg-[#171a1d] dark:text-slate-100 dark:focus:ring-emerald-900/60; }
   .field-label { @apply text-xs font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400; }
   .nav-button { @apply inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white; }
-  .nav-active { @apply bg-white text-emerald-800 shadow-sm dark:bg-slate-800 dark:text-emerald-300; }
+  .nav-active { @apply bg-white text-emerald-800 shadow-sm dark:bg-[#292e33] dark:text-emerald-300; }
   .status-button { @apply inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold capitalize text-slate-500 transition hover:border-slate-300 hover:text-slate-800; }
   .status-unpaid { @apply border-rose-200 bg-rose-50 text-rose-700; }
   .status-partial { @apply border-amber-200 bg-amber-50 text-amber-700; }
@@ -39,20 +41,18 @@
   display: grid;
   min-height: 100vh;
   place-items: center;
-  background: #f4f7f5;
+  background: #f5f6f5;
   color: #0f172a;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  html, body, #root, .app-boot { background: #000; color: #f8fafc; }
-  .text-slate-950, .text-slate-900 { color: #f8fafc; }
-  .text-slate-700, .text-slate-600 { color: #cbd5e1; }
-  .text-slate-500 { color: #94a3b8; }
-  .text-slate-400 { color: #64748b; }
-  .bg-white { background-color: #0f172a; }
-  .bg-slate-50 { background-color: #111827; }
-  .bg-slate-100 { background-color: #1e293b; }
-  .border-slate-100, .border-slate-200 { border-color: #334155; }
-  .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #334155; }
-}
+html.dark body, html.dark #root, html.dark .app-boot { background: #121416; color: #e5e7eb; }
+html.dark .text-slate-950, html.dark .text-slate-900 { color: #f1f5f9; }
+html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1; }
+html.dark .text-slate-500 { color: #a1aab8; }
+html.dark .text-slate-400 { color: #7e8896; }
+html.dark .bg-white { background-color: #1b1f22; }
+html.dark .bg-slate-50 { background-color: #191c1f; }
+html.dark .bg-slate-100 { background-color: #22272b; }
+html.dark .border-slate-100, html.dark .border-slate-200 { border-color: #30353a; }
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #30353a; }

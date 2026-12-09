@@ -2,6 +2,7 @@ import { Cloud, LoaderCircle, LockKeyhole, LogIn, UserPlus } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import { ThemeToggle } from './ThemeToggle'
 
 interface SupabaseAuthGateProps {
   children: (session: Session, signOut: () => Promise<void>) => ReactNode
@@ -52,7 +53,7 @@ export function SupabaseAuthGate({ children }: SupabaseAuthGateProps) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f4f7f5] p-5 dark:bg-black">
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f6f5] p-5 dark:bg-[#121416]">
         <div className="flex items-center gap-3 text-sm font-semibold text-slate-600"><LoaderCircle className="animate-spin text-emerald-700" size={20} /> Connecting to the tracker…</div>
       </div>
     )
@@ -65,7 +66,8 @@ export function SupabaseAuthGate({ children }: SupabaseAuthGateProps) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f4f7f5] p-5 dark:bg-black">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#f5f6f5] p-5 dark:bg-[#121416]">
+      <div className="absolute right-5 top-5"><ThemeToggle /></div>
       <main className="card w-full max-w-md overflow-hidden">
         <div className="bg-emerald-950 px-6 py-7 text-white">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10"><Cloud size={23} /></span>
