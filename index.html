@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14532d" />
+    <meta name="description" content="SPayLater and personal payment tracker" />
+    <title>SPay Tracker</title>
+  </head>
+  <body>
+    <div id="root">
+      <div style="display:grid;min-height:100vh;place-items:center;background:#f4f7f5;font-family:system-ui,sans-serif;color:#0f172a">
+        <p>Opening SPay Tracker…</p>
+      </div>
+    </div>
+    <script>
+      if (location.protocol === 'file:' && !/[\\/]dist[\\/]index\.html$/i.test(decodeURI(location.pathname))) {
+        location.replace(new URL('./dist/index.html#/admin', location.href).href)
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
