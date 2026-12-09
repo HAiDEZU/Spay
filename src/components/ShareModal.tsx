@@ -58,12 +58,12 @@ export function ShareModal({ open, data, onClose, onCopied, realtimeEnabled = fa
           </div>
         </section>
 
-        <section className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 sm:p-5">
+        <section className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 sm:p-5 dark:border-emerald-900/80 dark:bg-[#17251f]">
           <div className="flex items-start gap-3">
-            <span className="metric-icon shrink-0 bg-white text-emerald-700"><Eye size={18} /></span>
+            <span className="metric-icon shrink-0 bg-white text-emerald-700 dark:bg-[#243029] dark:text-emerald-300"><Eye size={18} /></span>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-emerald-950">Client guest view</h3>
-              <p className="mt-1 text-sm leading-6 text-emerald-800">{isLiveLink ? 'This stable read-only link updates automatically whenever you change this payee’s payments.' : 'The link contains a read-only snapshot for one person. It excludes screenshots, notes, other names, and admin controls.'}</p>
+              <h3 className="font-semibold text-emerald-950 dark:text-emerald-200">Client guest view</h3>
+              <p className="mt-1 text-sm leading-6 text-emerald-800 dark:text-emerald-300/90">{isLiveLink ? 'This stable read-only link updates automatically whenever you change this payee’s payments.' : 'The link contains a read-only snapshot for one person. It excludes screenshots, notes, other names, and admin controls.'}</p>
             </div>
           </div>
 
@@ -88,7 +88,7 @@ export function ShareModal({ open, data, onClose, onCopied, realtimeEnabled = fa
             <input className="input-field min-w-0 flex-1" value={guestUrl} readOnly placeholder="Select a client to create a link" />
             <button className="button-primary shrink-0" disabled={!guestUrl} onClick={() => copy('guest', guestUrl)}>{copied === 'guest' ? <Check size={17} /> : <Link2 size={17} />} Copy {isLiveLink ? 'live' : 'guest'} link</button>
           </div>
-          <p className="mt-3 text-xs leading-5 text-emerald-800">{isLiveLink ? 'Anyone holding this private link can view this payee’s live totals. The token is intentionally unguessable; do not post it publicly.' : 'Anyone with the guest link can view that snapshot. Create a new link after updating payments.'}</p>
+          <p className="mt-3 text-xs leading-5 text-emerald-800 dark:text-emerald-300/80">{isLiveLink ? 'Anyone holding this private link can view this payee’s live totals. The token is intentionally unguessable; do not post it publicly.' : 'Anyone with the guest link can view that snapshot. Create a new link after updating payments.'}</p>
         </section>
       </div>
     </Modal>

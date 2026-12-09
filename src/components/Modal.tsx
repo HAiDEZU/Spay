@@ -22,7 +22,7 @@ export function Modal({ open, title, description, onClose, children, size = 'md'
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-5" onMouseDown={onClose}>
       <section
-        className={`max-h-[92vh] w-full overflow-hidden rounded-t-3xl border border-white/70 bg-white shadow-2xl sm:rounded-3xl ${widths[size]}`}
+        className={`max-h-[92vh] w-full overflow-hidden rounded-t-3xl border border-white/70 bg-white shadow-2xl sm:rounded-3xl dark:border-[#3a4045] dark:bg-[#1b1f22] ${widths[size]}`}
         onMouseDown={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
