@@ -61,8 +61,8 @@ export function GuestView({ payload, initialPeriod, live = false, loading = fals
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
-      <header className="border-b border-slate-200/90 bg-white/90 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#f4f7f5] text-slate-900 dark:bg-black dark:text-slate-100">
+      <header className="border-b border-slate-200/90 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-black/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-900 text-white"><WalletCards size={23} /></span>
@@ -160,12 +160,12 @@ function SmallValue({ label, value, tone }: { label: string; value: string; tone
 }
 
 function GuestLoading() {
-  return <div className="flex min-h-screen items-center justify-center bg-[#f4f7f5] p-5"><div className="card px-7 py-6 text-center text-sm font-semibold text-slate-600">Loading the live payment tracker…</div></div>
+  return <div className="flex min-h-screen items-center justify-center bg-[#f4f7f5] p-5 dark:bg-black"><div className="card px-7 py-6 text-center text-sm font-semibold text-slate-600">Loading the live payment tracker…</div></div>
 }
 
 function InvalidGuestLink({ message }: { message?: string }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f4f7f5] p-5">
+    <div className="flex min-h-screen items-center justify-center bg-[#f4f7f5] p-5 dark:bg-black">
       <div className="card max-w-lg p-8 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><LockKeyhole size={24} /></span>
         <h1 className="mt-5 text-2xl font-semibold text-slate-950">This guest link is invalid</h1>

@@ -339,8 +339,8 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
   const drawerItems = data.items.filter((item) => item.personId === drawerPersonId && item.month === selectedMonth)
 
   return (
-    <div className="min-h-screen bg-[#f4f7f5] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-[#f8faf9]/90 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#f4f7f5] text-slate-900 dark:bg-black dark:text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-[#f8faf9]/90 backdrop-blur-xl dark:border-slate-800 dark:bg-black/90">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex items-center justify-between gap-4">
             <button className="flex items-center gap-3 text-left" onClick={() => setView('dashboard')}>
@@ -353,7 +353,7 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
             <button className="button-secondary px-3 py-2 lg:hidden" onClick={() => setPaymentOpen(true)}><Plus size={16} /> Add</button>
           </div>
 
-          <nav className="grid grid-cols-3 rounded-2xl bg-slate-100 p-1">
+          <nav className="grid grid-cols-3 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
             <button className={`nav-button ${view === 'dashboard' ? 'nav-active' : ''}`} onClick={() => setView('dashboard')}><LayoutDashboard size={17} /> Tracker</button>
             <button className={`nav-button ${view === 'scanner' ? 'nav-active' : ''}`} onClick={() => setView('scanner')}><ScanLine size={17} /> Item scanner</button>
             <button className={`nav-button ${view === 'importer' ? 'nav-active' : ''}`} onClick={() => setView('importer')}><Camera size={17} /> Guided import</button>

@@ -190,7 +190,8 @@ export function Dashboard({ people, items, selectedMonth, onSelectMonth, onOpenP
           <div className="mt-6 rounded-2xl bg-emerald-950 p-4 text-white">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-emerald-200">Selected month</p>
             <p className="mt-2 font-semibold">{monthLabel(selectedMonth)}</p>
-            <p className="mt-1 text-sm text-emerald-100">{formatCurrency(monthItems.reduce((sum, item) => sum + item.amount, 0))} due across {personRows.length} name{personRows.length === 1 ? '' : 's'}.</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-white">{formatCurrency(monthItems.reduce((sum, item) => sum + item.amount, 0))}</p>
+            <p className="mt-1 text-sm text-emerald-100">Total due across {personRows.length} name{personRows.length === 1 ? '' : 's'}.</p>
           </div>
         </aside>
       </section>

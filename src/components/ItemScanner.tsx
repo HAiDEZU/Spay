@@ -369,32 +369,32 @@ export function ItemScanner({ people, items, selectedMonth, onAddPerson, onSave 
 
       <section className="card overflow-hidden">
         <div className="border-b border-slate-200 px-5 py-5 sm:px-6">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="grid gap-5 2xl:grid-cols-[minmax(240px,0.65fr)_minmax(760px,1.35fr)] 2xl:items-end">
             <div>
               <p className="eyebrow"><CheckCircle2 size={14} /> Gathered items</p>
               <h2 className="mt-2 text-xl font-semibold text-slate-950">One assignment queue</h2>
               <p className="mt-1 text-sm text-slate-500">{workspace.rows.length} row{workspace.rows.length === 1 ? '' : 's'} totaling {formatCurrency(total)}</p>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2 sm:items-end xl:grid-cols-[minmax(180px,1fr)_180px_auto_auto]">
-              <label>
+            <div className="grid gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-[minmax(190px,1fr)_200px_auto_auto]">
+              <label className="min-w-0">
                 <span className="field-label">Assign selected to</span>
-                <select className="select-field mt-1 min-w-44" value={bulkPersonId} onChange={(event) => setBulkPersonId(event.target.value)}><option value="">Choose a name</option>{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>
+                <select className="select-field mt-1 w-full" value={bulkPersonId} onChange={(event) => setBulkPersonId(event.target.value)}><option value="">Choose a name</option>{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>
               </label>
-              <label>
+              <label className="min-w-0">
                 <span className="field-label">Billing month</span>
                 <input className="input-field mt-1 w-full" type="month" value={bulkMonth} onChange={(event) => updateBulkMonth(event.target.value)} />
               </label>
-              <button className="button-secondary justify-center" onClick={applyBulkAssignment}><Check size={17} /> Apply to {selectedRows.length} selected</button>
-              <button className="button-secondary justify-center" onClick={addManualRow}><Plus size={17} /> Add row manually</button>
+              <button className="button-secondary min-h-11 justify-center whitespace-nowrap" onClick={applyBulkAssignment}><Check size={17} /> Apply to {selectedRows.length} selected</button>
+              <button className="button-secondary min-h-11 justify-center whitespace-nowrap" onClick={addManualRow}><Plus size={17} /> Add row manually</button>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-slate-50 p-3 sm:flex-row sm:items-end">
-            <label className="flex-1">
+          <div className="mt-5 grid gap-3 rounded-2xl bg-slate-50 p-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end dark:bg-slate-800/70">
+            <label className="min-w-0">
               <span className="field-label">Add another name</span>
               <input className="input-field mt-1" value={newName} onChange={(event) => setNewName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addNewPerson() } }} placeholder="Person's name" />
             </label>
-            <button className="button-secondary justify-center" onClick={addNewPerson}><UserPlus size={17} /> Add name</button>
+            <button className="button-secondary min-h-11 justify-center whitespace-nowrap" onClick={addNewPerson}><UserPlus size={17} /> Add name</button>
           </div>
         </div>
 
