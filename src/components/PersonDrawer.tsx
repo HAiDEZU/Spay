@@ -1,26 +1,29 @@
-import { Check, Copy, FileSpreadsheet, HandCoins, Image as ImageIcon, PackageOpen, PhilippinePeso, Trash2, X } from 'lucide-react'
+import { ArrowRightLeft, Check, Copy, FileSpreadsheet, HandCoins, Image as ImageIcon, PackageOpen, PhilippinePeso, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import type { PaymentItem, PaymentStatus, Person, SourceBatch } from '../types'
 import { formatCurrency, getStatus, monthLabel } from '../lib/utils'
 
 interface PersonDrawerProps {
   person?: Person
+  people: Person[]
   month: string
   items: PaymentItem[]
   batches: SourceBatch[]
   onClose: () => void
   onUpdatePayment: (itemId: string, status: PaymentStatus, partialAmount?: number) => void
   onDeleteItem: (itemId: string) => void
+  onReassignItem: (itemId: string, personId: string) => void
   onViewSource: (batch: SourceBatch) => void
   onCopied: () => void
   onApplyPartialTotal: (amount: number) => void
 }
 
-export function PersonDrawer({ person, month, items, batches, onClose, onUpdatePayment, onDeleteItem, onViewSource, onCopied, onApplyPartialTotal }: PersonDrawerProps) {
+export function PersonDrawer({ person, people, month, items, batches, onClose, onUpdatePayment, onDeleteItem, onReassignItem, onViewSource, onCopied, onApplyPartialTotal }: PersonDrawerProps) {
   const [partialItem, setPartialItem] = useState<string | null>(null)
   const [partialAmount, setPartialAmount] = useState('')
   const [partialTotalOpen, setPartialTotalOpen] = useState(false)
   const [partialTotal, setPartialTotal] = useState('')
+  const [movingItem, setMovingItem] = useState<string | null>(null)
   if (!person) return null
   const due = items.reduce((sum, item) => sum + item.amount, 0)
   const paid = items.reduce((sum, item) => sum + item.amountPaid, 0)
@@ -118,7 +121,10 @@ export function PersonDrawer({ person, month, items, batches, onClose, onUpdateP
                               {item.dueDate && <span>Due {new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${item.dueDate}T00:00:00`))}</span>}
                             </div>
                           </div>
-                          <button className="icon-button shrink-0 text-slate-400 hover:text-rose-600" onClick={() => onDeleteItem(item.id)} aria-label={`Delete ${item.productName}`}><Trash2 size={17} /></button>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button className="icon-button text-slate-400 hover:text-emerald-700" onClick={() => setMovingItem(movingItem === item.id ? null : item.id)} aria-label={`Move ${item.productName} to another person`} title="Move to another person"><ArrowRightLeft size={17} /></button>
+                            <button className="icon-button text-slate-400 hover:text-rose-600" onClick={() => onDeleteItem(item.id)} aria-label={`Delete ${item.productName}`}><Trash2 size={17} /></button>
+                          </div>
                         </div>
 
                         <div className="mt-4 flex flex-wrap gap-2">
@@ -154,6 +160,23 @@ export function PersonDrawer({ person, month, items, batches, onClose, onUpdateP
                                 setPartialItem(null)
                               }
                             }}>Apply</button>
+                          </div>
+                        )}
+
+                        {movingItem === item.id && (
+                          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                            <label className="field-label text-emerald-800">Move this product to</label>
+                            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                              <select className="select-field w-full bg-white" defaultValue="" onChange={(event) => {
+                                if (!event.target.value) return
+                                setMovingItem(null)
+                                onReassignItem(item.id, event.target.value)
+                              }} autoFocus>
+                                <option value="" disabled>Choose another name</option>
+                                {people.filter((candidate) => candidate.id !== person.id).map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+                              </select>
+                              <button className="button-secondary justify-center py-2.5" onClick={() => setMovingItem(null)}>Cancel</button>
+                            </div>
                           </div>
                         )}
 

@@ -36,5 +36,5 @@ export function LiveGuestView({ shareToken, initialPeriod }: LiveGuestViewProps)
     return subscribeToPayeeTracker(shareToken, () => void refresh(), setConnectionStatus)
   }, [refresh, shareToken])
 
-  return <GuestView payload={payload} initialPeriod={initialPeriod} live loading={loading} error={error} connectionStatus={connectionStatus} />
+  return <GuestView key={shareToken} payload={payload} initialPeriod={initialPeriod} live loading={loading} error={error} connectionStatus={connectionStatus} />
 }

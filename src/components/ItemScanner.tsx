@@ -1,6 +1,6 @@
 import { AlertCircle, Check, CheckCircle2, Cpu, FileImage, ImagePlus, LoaderCircle, Plus, ScanLine, Save, Sparkles, Trash2, UserPlus, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ExtractedItem, Person, ScannerRow, ScannerSource, ScannerWorkspace } from '../types'
+import type { ExtractedItem, PaymentItem, Person, ScannerRow, ScannerSource, ScannerWorkspace } from '../types'
 import { loadScannerWorkspace, saveScannerWorkspace } from '../lib/storage'
 import { compressImage } from '../lib/vision'
 import { createLocalOcrEngine } from '../lib/localOcr'
@@ -8,6 +8,7 @@ import { formatCurrency, makeId, monthLabel } from '../lib/utils'
 
 interface ItemScannerProps {
   people: Person[]
+  items: PaymentItem[]
   selectedMonth: string
   onAddPerson: (name: string) => Person | undefined
   onSave: (rows: ScannerRow[], sources: ScannerSource[]) => void
@@ -22,6 +23,12 @@ const normalizedNameTokens = (value: string) => new Set(value
   .split(/\s+/)
   .filter((token) => token.length > 1))
 
+const normalizedProductKey = (value: string) => value
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ')
+  .trim()
+  .replace(/\s+/g, ' ')
+
 const isDuplicateRow = (
   existing: Pick<ScannerRow, 'productName' | 'amount' | 'installmentTerm'>,
   candidate: Pick<ScannerRow, 'productName' | 'amount' | 'installmentTerm'>,
@@ -35,9 +42,17 @@ const isDuplicateRow = (
   return shared / Math.min(existingTokens.size, candidateTokens.size) >= 0.6
 }
 
-export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: ItemScannerProps) {
+export function ItemScanner({ people, items, selectedMonth, onAddPerson, onSave }: ItemScannerProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [workspace, setWorkspace] = useState<ScannerWorkspace>(() => loadScannerWorkspace(selectedMonth))
+  const [workspace, setWorkspace] = useState<ScannerWorkspace>(() => {
+    const loaded = loadScannerWorkspace(selectedMonth)
+    const defaultMonth = loaded.defaultMonth || selectedMonth
+    return {
+      ...loaded,
+      defaultMonth,
+      rows: loaded.rows.map((row) => ({ ...row, month: defaultMonth })),
+    }
+  })
   const [activeSourceId, setActiveSourceId] = useState(() => workspace.sources[0]?.id ?? '')
   const [dragging, setDragging] = useState(false)
   const [scanningAll, setScanningAll] = useState(false)
@@ -49,8 +64,38 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
   const [error, setError] = useState('')
   const activeSource = workspace.sources.find((source) => source.id === activeSourceId) ?? workspace.sources[0]
   const selectedRows = workspace.rows.filter((row) => row.selected)
-  const assignedRows = workspace.rows.filter((row) => row.personId && row.productName.trim() && row.amount > 0)
+  const assignedRows = workspace.rows.filter((row) => row.personId && row.productName.trim() && row.amount > 0 && row.month)
   const total = workspace.rows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0)
+  const productPersonSuggestions = useMemo(() => {
+    const counts = new Map<string, Map<string, number>>()
+    for (const item of items) {
+      const key = normalizedProductKey(item.productName)
+      if (!key || !people.some((person) => person.id === item.personId)) continue
+      const personCounts = counts.get(key) ?? new Map<string, number>()
+      personCounts.set(item.personId, (personCounts.get(item.personId) ?? 0) + 1)
+      counts.set(key, personCounts)
+    }
+    return new Map([...counts].map(([key, personCounts]) => [
+      key,
+      [...personCounts].sort((left, right) => right[1] - left[1])[0]?.[0] ?? '',
+    ]))
+  }, [items, people])
+
+  const suggestedPersonId = (productName: string) => productPersonSuggestions.get(normalizedProductKey(productName)) ?? ''
+
+  useEffect(() => {
+    setWorkspace((current) => {
+      let changed = false
+      const rows = current.rows.map((row) => {
+        if (row.personId) return row
+        const personId = productPersonSuggestions.get(normalizedProductKey(row.productName)) ?? ''
+        if (!personId) return row
+        changed = true
+        return { ...row, personId }
+      })
+      return changed ? { ...current, rows } : current
+    })
+  }, [productPersonSuggestions])
 
   useEffect(() => {
     try {
@@ -100,8 +145,8 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
             amount: Math.round(Number(item.amount) * 100) / 100,
             installmentTerm: item.installmentTerm,
             dueDate: item.dueDate,
-            personId: '',
-            month: current.defaultMonth || selectedMonth,
+            personId: suggestedPersonId(item.productName),
+            month: bulkMonth || current.defaultMonth || selectedMonth,
             selected: true,
           }
           if (!knownRows.some((existing) => isDuplicateRow(existing, row))) {
@@ -163,6 +208,24 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
     setWorkspace((current) => ({ ...current, rows: current.rows.map((row) => row.id === rowId ? { ...row, ...patch } : row) }))
   }
 
+  const updateProductName = (row: ScannerRow, productName: string) => {
+    const suggestion = suggestedPersonId(productName)
+    updateRow(row.id, {
+      productName,
+      personId: row.personId || suggestion,
+    })
+  }
+
+  const updateBulkMonth = (month: string) => {
+    if (!month) return
+    setBulkMonth(month)
+    setWorkspace((current) => ({
+      ...current,
+      defaultMonth: month,
+      rows: current.rows.map((row) => ({ ...row, month })),
+    }))
+  }
+
   const applyBulkAssignment = () => {
     if (!selectedRows.length) return setError('Select at least one extracted row first.')
     if (!bulkPersonId) return setError('Choose a person for the selected rows.')
@@ -194,8 +257,8 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
         amount: 0,
         installmentTerm: '',
         dueDate: '',
-        personId: '',
-        month: current.defaultMonth || selectedMonth,
+        personId: bulkPersonId,
+        month: bulkMonth || current.defaultMonth || selectedMonth,
         selected: true,
       }],
     }))
@@ -226,6 +289,8 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
     if (!window.confirm('Clear all scanner screenshots and unsaved extracted rows?')) return
     setWorkspace({ version: 1, sources: [], rows: [], defaultMonth: selectedMonth })
     setActiveSourceId('')
+    setBulkMonth(selectedMonth)
+    if (fileInputRef.current) fileInputRef.current.value = ''
     setError('')
   }
 
@@ -236,7 +301,7 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
           <div className="bg-emerald-950 p-6 text-white sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <span className="inline-flex rounded-2xl bg-white/10 p-3 text-emerald-100"><ScanLine size={25} /></span>
-              {workspace.sources.length > 0 && <button className="rounded-xl px-3 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-white/10" onClick={clearWorkspace}>Clear workspace</button>}
+              {workspace.sources.length > 0 && <button className="rounded-xl px-3 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-white/10" onClick={clearWorkspace}><Trash2 className="mr-1.5 inline" size={15} /> Clear images</button>}
             </div>
             <p className="mt-6 text-sm font-semibold uppercase tracking-[0.16em] text-emerald-200">Independent item scanner</p>
             <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">Scan every row, then assign names in one place.</h2>
@@ -259,11 +324,14 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
 
           <div className="flex min-h-[520px] flex-col bg-slate-950">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 text-white">
-              <div>
+              <div className="min-w-0">
                 <p className="font-semibold">Source preview</p>
                 <p className="mt-0.5 max-w-xs truncate text-sm text-slate-400">{activeSource?.fileName ?? 'Upload screenshots to begin'}</p>
               </div>
-              {activeSource && <SourceState source={activeSource} progress={scanningAll ? scanProgress : 0} />}
+              <div className="flex shrink-0 items-center gap-2">
+                {activeSource && <SourceState source={activeSource} progress={scanningAll ? scanProgress : 0} />}
+                {workspace.sources.length > 0 && <button className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10" onClick={clearWorkspace}><Trash2 className="mr-1.5 inline" size={14} /> Clear all</button>}
+              </div>
             </div>
             <div className="flex flex-1 items-center justify-center p-3">
               {activeSource ? <img className="max-h-[680px] w-full rounded-xl object-contain" src={activeSource.imageDataUrl} alt={activeSource.fileName} /> : <div className="text-center text-slate-500"><FileImage className="mx-auto" size={34} /><p className="mt-3 text-sm">Each screenshot remains available for verification.</p></div>}
@@ -307,16 +375,17 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
               <h2 className="mt-2 text-xl font-semibold text-slate-950">One assignment queue</h2>
               <p className="mt-1 text-sm text-slate-500">{workspace.rows.length} row{workspace.rows.length === 1 ? '' : 's'} totaling {formatCurrency(total)}</p>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="grid gap-2 sm:grid-cols-2 sm:items-end xl:grid-cols-[minmax(180px,1fr)_180px_auto_auto]">
               <label>
                 <span className="field-label">Assign selected to</span>
                 <select className="select-field mt-1 min-w-44" value={bulkPersonId} onChange={(event) => setBulkPersonId(event.target.value)}><option value="">Choose a name</option>{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>
               </label>
               <label>
                 <span className="field-label">Billing month</span>
-                <input className="input-field mt-1 sm:w-44" type="month" value={bulkMonth} onChange={(event) => setBulkMonth(event.target.value)} />
+                <input className="input-field mt-1 w-full" type="month" value={bulkMonth} onChange={(event) => updateBulkMonth(event.target.value)} />
               </label>
               <button className="button-secondary justify-center" onClick={applyBulkAssignment}><Check size={17} /> Apply to {selectedRows.length} selected</button>
+              <button className="button-secondary justify-center" onClick={addManualRow}><Plus size={17} /> Add row manually</button>
             </div>
           </div>
 
@@ -326,7 +395,6 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
               <input className="input-field mt-1" value={newName} onChange={(event) => setNewName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addNewPerson() } }} placeholder="Person's name" />
             </label>
             <button className="button-secondary justify-center" onClick={addNewPerson}><UserPlus size={17} /> Add name</button>
-            <button className="button-secondary justify-center" onClick={addManualRow}><Plus size={17} /> Add row manually</button>
           </div>
         </div>
 
@@ -334,14 +402,14 @@ export function ItemScanner({ people, selectedMonth, onAddPerson, onSave }: Item
           {workspace.rows.length ? workspace.rows.map((row, index) => {
             const source = workspace.sources.find((candidate) => candidate.id === row.sourceId)
             return (
-              <article key={row.id} className="grid gap-3 px-4 py-4 md:grid-cols-[auto_minmax(220px,1.6fr)_130px_120px_170px_150px_auto] md:items-end sm:px-6">
+              <article key={row.id} className="grid gap-3 px-4 py-4 lg:grid-cols-[auto_minmax(260px,2fr)_minmax(110px,0.7fr)_minmax(105px,0.65fr)_minmax(150px,0.9fr)_minmax(150px,0.9fr)_auto] lg:items-start sm:px-6">
                 <label className="flex items-center gap-2 md:self-center"><input className="h-4 w-4 accent-emerald-700" type="checkbox" checked={row.selected} onChange={(event) => updateRow(row.id, { selected: event.target.checked })} /><span className="text-sm font-semibold text-slate-400">{index + 1}</span></label>
-                <label><span className="field-label">Product name</span><input className="input-field mt-1" value={row.productName} onChange={(event) => updateRow(row.id, { productName: event.target.value })} placeholder="Product or order name" /><button className="mt-1 max-w-full truncate text-left text-xs font-medium text-emerald-700" onClick={() => source && setActiveSourceId(source.id)}>{source?.fileName ?? 'Manual row'}</button></label>
+                <label><span className="field-label">Product name</span><input className="input-field mt-1" value={row.productName} onChange={(event) => updateProductName(row, event.target.value)} placeholder="Product or order name" /><button className="mt-1 max-w-full truncate text-left text-xs font-medium text-emerald-700" onClick={() => source && setActiveSourceId(source.id)}>{source?.fileName ?? 'Manual row'}</button></label>
                 <label><span className="field-label">Price</span><input className="input-field mt-1" type="number" min="0" step="0.01" value={row.amount || ''} onChange={(event) => updateRow(row.id, { amount: Number(event.target.value) })} /></label>
                 <label><span className="field-label">Term</span><input className="input-field mt-1" value={row.installmentTerm} onChange={(event) => updateRow(row.id, { installmentTerm: event.target.value })} placeholder="1/3" /></label>
-                <label><span className="field-label">Person</span><select className="select-field mt-1 w-full" value={row.personId} onChange={(event) => updateRow(row.id, { personId: event.target.value })}><option value="">Unassigned</option>{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
-                <label><span className="field-label">Month</span><input className="input-field mt-1" type="month" value={row.month} onChange={(event) => updateRow(row.id, { month: event.target.value })} /></label>
-                <button className="icon-button text-slate-400 hover:text-rose-600 md:mb-0.5" onClick={() => setWorkspace((current) => ({ ...current, rows: current.rows.filter((candidate) => candidate.id !== row.id) }))} aria-label={`Remove row ${index + 1}`}><Trash2 size={17} /></button>
+                <label><span className="field-label">Person</span><select className="select-field mt-1 w-full" value={row.personId} onChange={(event) => updateRow(row.id, { personId: event.target.value })}><option value="">Unassigned</option>{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>{suggestedPersonId(row.productName) && row.personId === suggestedPersonId(row.productName) && <span className="mt-1 block truncate text-xs font-medium text-emerald-700">Suggested from saved items</span>}</label>
+                <label><span className="field-label">Month</span><input className="input-field mt-1 bg-slate-50 text-slate-600" type="month" value={row.month} disabled /><span className="mt-1 block text-xs text-slate-400">Synced with billing month</span></label>
+                <button className="icon-button mt-6 text-slate-400 hover:text-rose-600" onClick={() => setWorkspace((current) => ({ ...current, rows: current.rows.filter((candidate) => candidate.id !== row.id) }))} aria-label={`Remove row ${index + 1}`}><Trash2 size={17} /></button>
               </article>
             )
           }) : (

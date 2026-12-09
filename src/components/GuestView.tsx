@@ -1,5 +1,5 @@
 import { CalendarDays, Check, Copy, Eye, LockKeyhole, PackageOpen, Printer, ShieldCheck, WalletCards } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GuestSharePayload } from '../types'
 import { copyText, formatCurrency, monthLabel } from '../lib/utils'
 
@@ -16,10 +16,26 @@ export function GuestView({ payload, initialPeriod, live = false, loading = fals
   const months = useMemo(() => payload ? [...new Set(payload.items.map((item) => item.month))].sort().reverse() : [], [payload])
   const [selectedMonth, setSelectedMonth] = useState(() => initialPeriod || (payload?.period !== 'all' ? payload?.period ?? 'all' : 'all'))
   const [copied, setCopied] = useState(false)
+  const appliedLiveDefault = useRef(false)
 
   useEffect(() => {
-    if (initialPeriod) setSelectedMonth(initialPeriod)
-  }, [initialPeriod])
+    if (!payload) return
+    if (initialPeriod && initialPeriod !== 'all') {
+      setSelectedMonth(initialPeriod)
+      return
+    }
+    if (!live) {
+      if (initialPeriod) setSelectedMonth(initialPeriod)
+      return
+    }
+    if (appliedLiveDefault.current) return
+    const updated = new Date(payload.sharedAt)
+    const updatedMonth = Number.isNaN(updated.getTime())
+      ? ''
+      : `${updated.getFullYear()}-${String(updated.getMonth() + 1).padStart(2, '0')}`
+    setSelectedMonth(months.includes(updatedMonth) ? updatedMonth : months[0] ?? 'all')
+    appliedLiveDefault.current = true
+  }, [initialPeriod, live, months, payload])
 
   if (loading) return <GuestLoading />
   if (!payload) return <InvalidGuestLink message={error} />

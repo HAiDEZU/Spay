@@ -163,6 +163,16 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
     setToast('Payment item deleted.')
   }
 
+  const reassignItem = (itemId: string, personId: string) => {
+    const target = data.people.find((person) => person.id === personId)
+    if (!target) return
+    updateData((current) => ({
+      ...current,
+      items: current.items.map((item) => item.id === itemId ? { ...item, personId } : item),
+    }))
+    setToast(`Payment item moved to ${target.name}.`)
+  }
+
   const saveScreenshots = (drafts: ScreenshotDraft[]) => {
     const now = new Date().toISOString()
     const batches: SourceBatch[] = drafts.map((draft) => ({
@@ -399,6 +409,7 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
         ) : view === 'scanner' ? (
           <ItemScanner
             people={data.people}
+            items={data.items}
             selectedMonth={selectedMonth}
             onAddPerson={addPerson}
             onSave={saveScannerRows}
@@ -416,12 +427,14 @@ function AdminApp({ cloudEmail, onSignOut }: AdminAppProps) {
 
       <PersonDrawer
         person={drawerPerson}
+        people={data.people}
         month={selectedMonth}
         items={drawerItems}
         batches={data.batches}
         onClose={() => setDrawerPersonId(null)}
         onUpdatePayment={updateItemPayment}
         onDeleteItem={deleteItem}
+        onReassignItem={reassignItem}
         onViewSource={setSourceBatch}
         onCopied={() => setToast('Breakdown copied to clipboard.')}
         onApplyPartialTotal={(amount) => {

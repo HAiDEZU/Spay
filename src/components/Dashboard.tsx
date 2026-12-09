@@ -94,8 +94,15 @@ export function Dashboard({ people, items, selectedMonth, onSelectMonth, onOpenP
           </div>
 
           <div className="divide-y divide-slate-100">
-            {personRows.length ? personRows.map((row) => (
-              <div key={row.person.id} className="px-5 py-5 sm:px-6">
+            {personRows.length ? personRows.map((row) => {
+              const personCompletion = row.due ? Math.min(100, (row.paid / row.due) * 100) : 0
+              const visual = row.status === 'paid'
+                ? { row: 'border-l-4 border-emerald-500 bg-emerald-50/55', bar: 'bg-emerald-500', label: 'Paid in full', text: 'text-emerald-700' }
+                : row.status === 'partial'
+                  ? { row: 'border-l-4 border-amber-400 bg-amber-50/55', bar: 'bg-amber-400', label: `${personCompletion.toFixed(0)}% paid`, text: 'text-amber-700' }
+                  : { row: 'border-l-4 border-slate-300 bg-white', bar: 'bg-slate-300', label: 'Awaiting payment', text: 'text-slate-500' }
+              return (
+              <div key={row.person.id} className={`px-5 py-5 transition-colors sm:px-6 ${visual.row}`}>
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                   <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => onOpenPerson(row.person.id)}>
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 font-semibold text-emerald-800">
@@ -136,6 +143,12 @@ export function Dashboard({ people, items, selectedMonth, onSelectMonth, onOpenP
                     </button>
                   </div>
                 </div>
+                <button className="mt-4 flex w-full items-center gap-3 text-left sm:pl-14" onClick={() => onOpenPerson(row.person.id)} aria-label={`Open ${row.person.name} payment breakdown, ${visual.label}`}>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/80 ring-1 ring-slate-200/70">
+                    <span className={`block h-full rounded-full transition-all ${visual.bar}`} style={{ width: `${personCompletion}%` }} />
+                  </span>
+                  <span className={`min-w-24 text-right text-xs font-semibold ${visual.text}`}>{visual.label}</span>
+                </button>
                 {partialFor === row.person.id && (
                   <div className="mt-4 flex flex-col gap-2 rounded-2xl bg-amber-50 p-3 sm:ml-14 sm:flex-row sm:items-center">
                     <label className="text-sm font-medium text-amber-950">Amount paid</label>
@@ -147,7 +160,8 @@ export function Dashboard({ people, items, selectedMonth, onSelectMonth, onOpenP
                   </div>
                 )}
               </div>
-            )) : (
+              )
+            }) : (
               <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
                 <span className="metric-icon mb-4 bg-slate-100 text-slate-500"><UsersRound size={22} /></span>
                 <h3 className="font-semibold text-slate-900">No payments for this month</h3>
